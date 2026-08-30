@@ -1,8 +1,9 @@
-# Render Blueprint：一键部署后端 + MySQL
+# Render Blueprint：一键部署后端 + PostgreSQL（Render 免费档仅提供 PostgreSQL）
 # 1. 在 Render 新建 Blueprint，连接你的 GitHub 仓库，选择本文件
-# 2. 后端环境变量 DB_HOST/DB_USER/DB_PASSWORD 会自动注入下方数据库连接信息
+# 2. Render 自动创建 PostgreSQL，并把连接信息注入下方 DB_* 环境变量
+# 3. DB_TYPE=postgres 让后端 TypeORM 切换到 PostgreSQL 驱动
 databases:
-  - name: packet-analyzer-mysql
+  - name: packet-analyzer-pg
     databaseName: packet_analyzer
     ipAllowList: []
 
@@ -21,25 +22,27 @@ services:
         value: production
       - key: CORS_ORIGIN
         value: "*" # 演示放行所有来源；生产可改成具体前端域名
+      - key: DB_TYPE
+        value: postgres # 切换 TypeORM 到 PostgreSQL 驱动（pg）
       - key: DB_HOST
         fromDatabase:
-          name: packet-analyzer-mysql
+          name: packet-analyzer-pg
           property: host
       - key: DB_PORT
         fromDatabase:
-          name: packet-analyzer-mysql
+          name: packet-analyzer-pg
           property: port
       - key: DB_NAME
         fromDatabase:
-          name: packet-analyzer-mysql
+          name: packet-analyzer-pg
           property: database
       - key: DB_USER
         fromDatabase:
-          name: packet-analyzer-mysql
+          name: packet-analyzer-pg
           property: username
       - key: DB_PASSWORD
         fromDatabase:
-          name: packet-analyzer-mysql
+          name: packet-analyzer-pg
           property: password
       - key: DB_SYNC
         value: "true"

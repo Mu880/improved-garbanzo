@@ -6,8 +6,8 @@ import { ReportEntity } from '../reports/report.entity';
 import { RuleEntity } from '../rules/rule.entity';
 
 /**
- * TypeORM + MySQL 配置。所有连接参数来自环境变量，
- * 方便本地、docker-compose、Render 多环境切换。
+ * TypeORM 数据库配置。通过 DB_TYPE 在 MySQL(本地/docker) 与 PostgreSQL(Render 免费档) 间切换。
+ * 所有连接参数来自环境变量，方便本地、docker-compose、Render 多环境切换。
  */
 @Module({
   imports: [
@@ -15,7 +15,7 @@ import { RuleEntity } from '../rules/rule.entity';
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
-        type: 'mysql',
+        type: (config.get<string>('DB_TYPE') || 'mysql') as 'mysql' | 'postgres',
         host: config.get<string>('DB_HOST', '127.0.0.1'),
         port: config.get<number>('DB_PORT', 3306),
         username: config.get<string>('DB_USER', 'dpier'),
@@ -25,7 +25,6 @@ import { RuleEntity } from '../rules/rule.entity';
         synchronize: config.get<string>('DB_SYNC', 'true') === 'true',
         logging: config.get<string>('DB_LOGGING', 'false') === 'true',
         autoLoadEntities: true,
-        timezone: '+08:00',
       }),
     }),
   ],
