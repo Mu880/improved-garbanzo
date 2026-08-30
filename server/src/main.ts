@@ -15,10 +15,17 @@ async function bootstrap() {
     }),
   );
 
-  // CORS：允许前端跨域，来源由环境变量配置
-  const origin = process.env.CORS_ORIGIN || 'http://localhost:5173';
+  // CORS：来源由环境变量 CORS_ORIGIN 配置，支持逗号分隔多域名；
+  // 设为 * 表示放行任意来源（演示用），未设置则仅允许本地开发前端。
+  const originRaw = process.env.CORS_ORIGIN;
+  let origin: boolean | string[] = ['http://localhost:5173'];
+  if (originRaw === '*') {
+    origin = true;
+  } else if (originRaw) {
+    origin = originRaw.split(',').map((o) => o.trim());
+  }
   app.enableCors({
-    origin: origin.split(',').map((o) => o.trim()),
+    origin,
     credentials: true,
   });
 

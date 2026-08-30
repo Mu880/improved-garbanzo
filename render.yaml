@@ -20,7 +20,7 @@ services:
       - key: NODE_ENV
         value: production
       - key: CORS_ORIGIN
-        sync: false # 部署后填前端域名（Vercel 地址）
+        value: "*" # 演示放行所有来源；生产可改成具体前端域名
       - key: DB_HOST
         fromDatabase:
           name: packet-analyzer-mysql
