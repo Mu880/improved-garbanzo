@@ -4,8 +4,8 @@
 
 本项目在本人此前发布的 Python 单体版 [`packet-analyzer-python`](https://github.com/Mu880/packet-analyzer-python) 基础上，重构为前后端分离的全栈应用：DPI 协议栈解析核心逻辑保留并移植到 Node.js（纯 Buffer 手写，零第三方抓包依赖），后端改用 NestJS，新增 MySQL 持久化层与 React 可视化前端。
 
-- 在线演示：_部署后填写（Vercel 前端 + Render 后端）_
-- 代码仓库：_推送到 GitHub 后填写_
+- 在线演示：https://improved-garbanzo-kkkk-82fd.vercel.app
+- 代码仓库：https://github.com/Mu880/improved-garbanzo
 
 ## 技术栈
 
