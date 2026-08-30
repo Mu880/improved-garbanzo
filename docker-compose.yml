@@ -1,0 +1,50 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: dpi-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root_secret
+      MYSQL_DATABASE: packet_analyzer
+      MYSQL_USER: dpier
+      MYSQL_PASSWORD: dpier_secret
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "dpier", "-pdpier_secret"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  server:
+    build: ./server
+    container_name: dpi-server
+    environment:
+      PORT: "4000"
+      NODE_ENV: production
+      CORS_ORIGIN: "http://localhost:8080"
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_USER: dpier
+      DB_PASSWORD: dpier_secret
+      DB_NAME: packet_analyzer
+      DB_SYNC: "true"
+      DB_LOGGING: "false"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "4000:4000"
+
+  web:
+    build: ./web
+    container_name: dpi-web
+    depends_on:
+      - server
+    ports:
+      - "8080:80"
+
+volumes:
+  mysql_data:

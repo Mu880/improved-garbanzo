@@ -1,0 +1,47 @@
+# Render Blueprint：一键部署后端 + MySQL
+# 1. 在 Render 新建 Blueprint，连接你的 GitHub 仓库，选择本文件
+# 2. 后端环境变量 DB_HOST/DB_USER/DB_PASSWORD 会自动注入下方数据库连接信息
+databases:
+  - name: packet-analyzer-mysql
+    databaseName: packet_analyzer
+    ipAllowList: []
+
+services:
+  - type: web
+    name: packet-analyzer-server
+    env: docker
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: ./server
+    healthcheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: NODE_ENV
+        value: production
+      - key: CORS_ORIGIN
+        sync: false # 部署后填前端域名（Vercel 地址）
+      - key: DB_HOST
+        fromDatabase:
+          name: packet-analyzer-mysql
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: packet-analyzer-mysql
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: packet-analyzer-mysql
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: packet-analyzer-mysql
+          property: username
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: packet-analyzer-mysql
+          property: password
+      - key: DB_SYNC
+        value: "true"
+      - key: DB_LOGGING
+        value: "false"
